@@ -1,0 +1,118 @@
+/* 3D animated background for login/register using CSS and canvas */
+.bg-3d-motion {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f7f7f7 0%, #e6f0fa 100%);
+}
+.bg-3d-canvas {
+  position: absolute;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 3D ZRA Logo Elements */
+.zra-3d-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) perspective(1000px) rotateX(20deg) rotateY(15deg);
+  font-size: 150px;
+  font-weight: 900;
+  color: rgba(13, 110, 253, 0.25);
+  text-shadow: 
+    0 0 30px rgba(255, 230, 0, 0.6),
+    0 0 60px rgba(13, 110, 253, 0.4),
+    0 0 90px rgba(255, 230, 0, 0.3),
+    0 0 120px rgba(13, 110, 253, 0.2);
+  animation: zraFloat 4s ease-in-out infinite, zraPulse 3s ease-in-out infinite alternate;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: 8px;
+}
+
+@keyframes zraFloat {
+  0%, 100% { 
+    transform: translate(-50%, -50%) perspective(1000px) rotateX(20deg) rotateY(15deg) translateZ(0px);
+  }
+  25% { 
+    transform: translate(-50%, -50%) perspective(1000px) rotateX(25deg) rotateY(25deg) translateZ(30px);
+  }
+  50% { 
+    transform: translate(-50%, -50%) perspective(1000px) rotateX(15deg) rotateY(35deg) translateZ(20px);
+  }
+  75% { 
+    transform: translate(-50%, -50%) perspective(1000px) rotateX(30deg) rotateY(10deg) translateZ(40px);
+  }
+}
+
+@keyframes zraPulse {
+  0% { 
+    text-shadow: 
+      0 0 30px rgba(255, 230, 0, 0.6),
+      0 0 60px rgba(13, 110, 253, 0.4),
+      0 0 90px rgba(255, 230, 0, 0.3),
+      0 0 120px rgba(13, 110, 253, 0.2);
+    color: rgba(13, 110, 253, 0.25);
+  }
+  100% { 
+    text-shadow: 
+      0 0 50px rgba(255, 230, 0, 0.9),
+      0 0 100px rgba(13, 110, 253, 0.7),
+      0 0 150px rgba(255, 230, 0, 0.5),
+      0 0 200px rgba(13, 110, 253, 0.4);
+    color: rgba(13, 110, 253, 0.4);
+  }
+}
+
+.zra-subtitle {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform: translate(-50%, -50%) perspective(800px) rotateX(10deg);
+  font-size: 60px;
+  font-weight: 700;
+  color: rgba(13, 110, 253, 0.35);
+  text-shadow: 
+    0 0 25px rgba(255, 230, 0, 0.5),
+    0 0 50px rgba(13, 110, 253, 0.4);
+  animation: zraSubFloat 6s ease-in-out infinite, zraSubGlow 4s ease-in-out infinite alternate;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: 5px;
+  text-align: center;
+  white-space: nowrap;
+  width: 100%;
+}
+
+@keyframes zraSubFloat {
+  0%, 100% { 
+    transform: translate(-50%, -50%) perspective(800px) rotateX(10deg) translateZ(0px);
+  }
+  33% { 
+    transform: translate(-50%, -50%) perspective(800px) rotateX(15deg) translateZ(15px) rotateY(5deg);
+  }
+  66% { 
+    transform: translate(-50%, -50%) perspective(800px) rotateX(5deg) translateZ(25px) rotateY(-5deg);
+  }
+}
+
+@keyframes zraSubGlow {
+  0% { 
+    text-shadow: 
+      0 0 25px rgba(255, 230, 0, 0.5),
+      0 0 50px rgba(13, 110, 253, 0.4);
+    color: rgba(13, 110, 253, 0.35);
+  }
+  100% { 
+    text-shadow: 
+      0 0 40px rgba(255, 230, 0, 0.8),
+      0 0 80px rgba(13, 110, 253, 0.6);
+    color: rgba(13, 110, 253, 0.6);
+  }
+}

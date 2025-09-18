@@ -1,0 +1,77 @@
+nohup: ignoring input
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.zra:zra-backend >-------------------------
+[INFO] Building ZRA Issue Management Backend 1.0.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot-maven-plugin:3.1.5:run (default-cli) > test-compile @ zra-backend >>>
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ zra-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.11.0:compile (default-compile) @ zra-backend ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ zra-backend ---
+[INFO] skip non existing resourceDirectory /home/sir-azyar23/ZRA PROJECT/HDS ZRA/backend/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.11.0:testCompile (default-testCompile) @ zra-backend ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] <<< spring-boot-maven-plugin:3.1.5:run (default-cli) < test-compile @ zra-backend <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot-maven-plugin:3.1.5:run (default-cli) @ zra-backend ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.1.5)
+
+2025-09-17T23:48:14.128+03:00  INFO 67559 --- [  restartedMain] com.zra.backend.ZraBackendApplication    : Starting ZraBackendApplication using Java 17.0.16 with PID 67559 (/home/sir-azyar23/ZRA PROJECT/HDS ZRA/backend/target/classes started by sir-azyar23 in /home/sir-azyar23/ZRA PROJECT/HDS ZRA/backend)
+2025-09-17T23:48:14.134+03:00 DEBUG 67559 --- [  restartedMain] com.zra.backend.ZraBackendApplication    : Running with Spring Boot v3.1.5, Spring v6.0.13
+2025-09-17T23:48:14.137+03:00  INFO 67559 --- [  restartedMain] com.zra.backend.ZraBackendApplication    : No active profile set, falling back to 1 default profile: "default"
+2025-09-17T23:48:14.541+03:00  INFO 67559 --- [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2025-09-17T23:48:14.542+03:00  INFO 67559 --- [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2025-09-17T23:48:17.467+03:00  INFO 67559 --- [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-09-17T23:48:17.647+03:00  INFO 67559 --- [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 147 ms. Found 2 JPA repository interfaces.
+2025-09-17T23:48:20.186+03:00  INFO 67559 --- [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 8080 (http)
+2025-09-17T23:48:20.207+03:00  INFO 67559 --- [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-09-17T23:48:20.208+03:00  INFO 67559 --- [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.15]
+2025-09-17T23:48:20.369+03:00  INFO 67559 --- [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/api]    : Initializing Spring embedded WebApplicationContext
+2025-09-17T23:48:20.371+03:00  INFO 67559 --- [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 5819 ms
+2025-09-17T23:48:20.578+03:00  INFO 67559 --- [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-09-17T23:48:21.541+03:00  INFO 67559 --- [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@429ff4ff
+2025-09-17T23:48:21.552+03:00  INFO 67559 --- [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-09-17T23:48:21.772+03:00  INFO 67559 --- [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-09-17T23:48:21.929+03:00  INFO 67559 --- [  restartedMain] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.2.13.Final
+2025-09-17T23:48:21.950+03:00  INFO 67559 --- [  restartedMain] org.hibernate.cfg.Environment            : HHH000406: Using bytecode reflection optimizer
+2025-09-17T23:48:22.633+03:00  INFO 67559 --- [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-09-17T23:48:22.745+03:00  WARN 67559 --- [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-09-17T23:48:25.308+03:00  INFO 67559 --- [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-09-17T23:48:25.499+03:00  INFO 67559 --- [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-09-17T23:48:26.414+03:00  INFO 67559 --- [  restartedMain] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-09-17T23:48:28.277+03:00 DEBUG 67559 --- [  restartedMain] c.z.b.config.JwtAuthenticationFilter     : Filter 'jwtAuthenticationFilter' configured for use
+2025-09-17T23:48:29.063+03:00  WARN 67559 --- [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-09-17T23:48:29.999+03:00  INFO 67559 --- [  restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@217b1b20, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5724934a, org.springframework.security.web.context.SecurityContextHolderFilter@7ea71243, org.springframework.security.web.header.HeaderWriterFilter@2d28bbb4, org.springframework.web.filter.CorsFilter@2f772c7d, org.springframework.security.web.authentication.logout.LogoutFilter@5ca2610c, com.zra.backend.config.JwtAuthenticationFilter@314aeafc, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@296e1026, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@134ca6f3, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@6e40abb4, org.springframework.security.web.session.SessionManagementFilter@2d12f8a1, org.springframework.security.web.access.ExceptionTranslationFilter@641e26fc, org.springframework.security.web.access.intercept.AuthorizationFilter@478635f0]
+2025-09-17T23:48:30.720+03:00  INFO 67559 --- [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port(s): 8080 (http) with context path '/api'
+2025-09-17T23:48:30.763+03:00  INFO 67559 --- [  restartedMain] com.zra.backend.ZraBackendApplication    : Started ZraBackendApplication in 18.242 seconds (process running for 20.629)
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:20 min
+[INFO] Finished at: 2025-09-17T23:49:24+03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.1.5:run (default-cli) on project zra-backend: Process terminated with exit code: 137 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
