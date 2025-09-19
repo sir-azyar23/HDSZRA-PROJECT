@@ -4,10 +4,6 @@ import com.zra.backend.dto.UserDto;
 import com.zra.backend.entity.User;
 import com.zra.backend.entity.UserRole;
 import com.zra.backend.service.UserService;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Email;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -117,7 +113,7 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
         try {
-            UserDto updatedUser = userService.updateUser(
+            userService.updateUser(
                 id,
                 request.getUsername(),
                 request.getEmail(),
@@ -183,7 +179,7 @@ public class UserController {
         try {
             User currentUser = (User) authentication.getPrincipal();
             
-            UserDto updatedUser = userService.updateUserProfile(
+            userService.updateUserProfile(
                 currentUser.getId(),
                 request.getEmail(),
                 request.getPhone(),

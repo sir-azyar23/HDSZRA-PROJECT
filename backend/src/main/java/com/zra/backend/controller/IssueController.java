@@ -5,16 +5,18 @@ import com.zra.backend.entity.User;
 import com.zra.backend.entity.IssueStatus;
 import com.zra.backend.entity.IssuePriority;
 import com.zra.backend.service.IssueService;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/issues")
@@ -23,6 +25,7 @@ public class IssueController {
     
     @Autowired
     private IssueService issueService;
+    private static final Logger logger = LoggerFactory.getLogger(IssueController.class);
     
     // Get all issues (filtered by user role)
     @GetMapping
@@ -100,11 +103,77 @@ public class IssueController {
         }
     }
     
-    // Create new issue
+    // Create new issue - handles both FormData (with image) and JSON (without image)
     @PostMapping
-    public ResponseEntity<Map<String, Object>> createIssue(@Valid @RequestBody CreateIssueRequest request, Authentication authentication) {
+    public ResponseEntity<Map<String, Object>> createIssue(@ModelAttribute CreateIssueRequest request, Authentication authentication) {
+        return handleCreateIssue(request, authentication);
+    }
+    
+    // Alternative endpoint for JSON requests (without image)
+    @PostMapping(consumes = "application/json")
+    public ResponseEntity<Map<String, Object>> createIssueJson(@RequestBody CreateIssueRequest request, Authentication authentication) {
+        return handleCreateIssue(request, authentication);
+    }
+    
+    // Common logic for creating issues
+    private ResponseEntity<Map<String, Object>> handleCreateIssue(CreateIssueRequest request, Authentication authentication) {
         try {
+            if (authentication == null) {
+                logger.warn("createIssue called without authentication");
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("error", "Authentication required");
+                return ResponseEntity.status(401).body(response);
+            }
+            
+            logger.info("createIssue authentication principal: {}", authentication.getPrincipal());
+            logger.info("createIssue authorities: {}", authentication.getAuthorities());
+            logger.info("createIssue request data - title: {}, department: {}, priority: {}, roomNumber: {}", 
+                request.getTitle(), request.getDepartment(), request.getPriority(), request.getRoomNumber());
+            
             User currentUser = (User) authentication.getPrincipal();
+            logger.info("Creating issue for user: {} with role: {}", currentUser.getUsername(), currentUser.getRole());
+            
+            // Handle image upload if present
+            String imagePath = null;
+            if (request.getIncidentImage() != null && !request.getIncidentImage().isEmpty()) {
+                logger.info("Image upload detected: {} (size: {} bytes)", 
+                    request.getIncidentImage().getOriginalFilename(), 
+                    request.getIncidentImage().getSize());
+                
+                try {
+                    // Create uploads directory in the project root - use absolute path
+                    String projectRoot = System.getProperty("user.dir");
+                    String uploadDir = projectRoot + "/uploads/issues";
+                    java.nio.file.Path uploadPath = java.nio.file.Paths.get(uploadDir);
+                    if (!java.nio.file.Files.exists(uploadPath)) {
+                        java.nio.file.Files.createDirectories(uploadPath);
+                    }
+                    
+                    // Generate unique filename to avoid conflicts
+                    String originalFilename = request.getIncidentImage().getOriginalFilename();
+                    String fileExtension = "";
+                    if (originalFilename != null && originalFilename.contains(".")) {
+                        fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
+                    }
+                    String uniqueFilename = "incident-" + System.currentTimeMillis() + "-" + 
+                                          (int)(Math.random() * 1000000) + fileExtension;
+                    
+                    // Save the file
+                    java.nio.file.Path filePath = uploadPath.resolve(uniqueFilename);
+                    request.getIncidentImage().transferTo(filePath.toFile());
+                    
+                    imagePath = "uploads/issues/" + uniqueFilename;
+                    logger.info("Image saved successfully to: {}", imagePath);
+                    
+                } catch (Exception e) {
+                    logger.error("Error saving image file: {}", e.getMessage(), e);
+                    // Continue without image if save fails
+                    imagePath = null;
+                }
+            } else {
+                logger.info("No image uploaded - proceeding with text-only issue");
+            }
             
             IssueDto newIssue = issueService.createIssue(
                 request.getTitle(),
@@ -112,22 +181,27 @@ public class IssueController {
                 request.getDepartment(),
                 request.getPriority(),
                 request.getRoomNumber(),
-                currentUser.getId()
+                currentUser.getId(),
+                imagePath
             );
+            
+            logger.info("Issue created successfully with ID: {} (with image: {})", newIssue.getId(), imagePath != null);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("message", "Issue created successfully");
+            response.put("message", "Issue created successfully" + (imagePath != null ? " with image" : ""));
             response.put("issue", newIssue);
             response.put("issueId", newIssue.getId());
             return ResponseEntity.ok(response);
             
         } catch (RuntimeException e) {
+            logger.error("Runtime error creating issue: {}", e.getMessage(), e);
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
             response.put("error", e.getMessage());
             return ResponseEntity.badRequest().body(response);
         } catch (Exception e) {
+            logger.error("Unexpected error creating issue: {}", e.getMessage(), e);
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
             response.put("error", "Internal server error");
@@ -157,7 +231,7 @@ public class IssueController {
                 return ResponseEntity.badRequest().body(response);
             }
             
-            IssueDto updatedIssue = issueService.updateIssueStatus(id, status);
+            issueService.updateIssueStatus(id, status);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
@@ -305,6 +379,132 @@ public class IssueController {
         }
     }
     
+    // Endpoint to serve/view issue images
+    @GetMapping("/{issueId}/image")
+    public ResponseEntity<Map<String, Object>> getIssueImage(@PathVariable Long issueId, Authentication authentication) {
+        try {
+            if (authentication == null) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("error", "Authentication required");
+                return ResponseEntity.status(401).body(response);
+            }
+            
+            User currentUser = (User) authentication.getPrincipal();
+            Optional<IssueDto> issueOpt = issueService.getIssueById(issueId);
+            
+            if (!issueOpt.isPresent()) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("error", "Issue not found");
+                return ResponseEntity.notFound().build();
+            }
+            
+            IssueDto issue = issueOpt.get();
+            
+            // Check if user has permission to view this issue
+            boolean hasPermission = currentUser.getRole().name().equals("ADMIN") ||
+                                   currentUser.getRole().name().equals("SUPPORT") ||
+                                   currentUser.getRole().name().equals("MANAGER") ||
+                                   issue.getUserId().equals(currentUser.getId());
+            
+            if (!hasPermission) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("error", "Unauthorized to view this issue");
+                return ResponseEntity.status(403).body(response);
+            }
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("hasImage", issue.getImagePath() != null && !issue.getImagePath().isEmpty());
+            response.put("imagePath", issue.getImagePath());
+            response.put("issueTitle", issue.getTitle());
+            
+            if (issue.getImagePath() == null || issue.getImagePath().isEmpty()) {
+                response.put("message", "No image attached to this issue");
+            } else {
+                // Point to the actual image file endpoint
+                response.put("message", "Image available: " + issue.getImagePath());
+                response.put("imageUrl", "/api/issues/" + issueId + "/image/file");
+            }
+            
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            logger.error("Error retrieving issue image: {}", e.getMessage(), e);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", "Failed to retrieve image");
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+    
+    // Endpoint to serve the actual image files
+    @GetMapping("/{issueId}/image/file")
+    public ResponseEntity<org.springframework.core.io.Resource> getIssueImageFile(@PathVariable Long issueId, Authentication authentication) {
+        try {
+            if (authentication == null) {
+                return ResponseEntity.status(401).build();
+            }
+            
+            User currentUser = (User) authentication.getPrincipal();
+            Optional<IssueDto> issueOpt = issueService.getIssueById(issueId);
+            
+            if (!issueOpt.isPresent()) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            IssueDto issue = issueOpt.get();
+            
+            // Check if user has permission to view this issue
+            boolean hasPermission = currentUser.getRole().name().equals("ADMIN") ||
+                                   currentUser.getRole().name().equals("SUPPORT") ||
+                                   currentUser.getRole().name().equals("MANAGER") ||
+                                   issue.getUserId().equals(currentUser.getId());
+            
+            if (!hasPermission) {
+                return ResponseEntity.status(403).build();
+            }
+            
+            if (issue.getImagePath() == null || issue.getImagePath().isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            // Load the image file - use absolute path from project root
+            String projectRoot = System.getProperty("user.dir");
+            java.nio.file.Path imagePath = java.nio.file.Paths.get(projectRoot, issue.getImagePath());
+            if (!java.nio.file.Files.exists(imagePath)) {
+                logger.warn("Image file not found: {}", imagePath);
+                return ResponseEntity.notFound().build();
+            }
+            
+            org.springframework.core.io.Resource resource = new org.springframework.core.io.FileSystemResource(imagePath);
+            
+            // Determine content type
+            String contentType = "application/octet-stream";
+            String filename = imagePath.getFileName().toString();
+            if (filename.toLowerCase().endsWith(".jpg") || filename.toLowerCase().endsWith(".jpeg")) {
+                contentType = "image/jpeg";
+            } else if (filename.toLowerCase().endsWith(".png")) {
+                contentType = "image/png";
+            } else if (filename.toLowerCase().endsWith(".gif")) {
+                contentType = "image/gif";
+            } else if (filename.toLowerCase().endsWith(".webp")) {
+                contentType = "image/webp";
+            }
+            
+            return ResponseEntity.ok()
+                    .header("Content-Type", contentType)
+                    .header("Content-Disposition", "inline; filename=\"" + filename + "\"")
+                    .body(resource);
+                    
+        } catch (Exception e) {
+            logger.error("Error serving image file: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+    
     // Inner class for request DTO
     public static class CreateIssueRequest {
         private String title;
@@ -312,6 +512,7 @@ public class IssueController {
         private String department;
         private IssuePriority priority;
         private String roomNumber;
+        private MultipartFile incidentImage;
         
         // Getters and Setters
         public String getTitle() { return title; }
@@ -328,5 +529,8 @@ public class IssueController {
         
         public String getRoomNumber() { return roomNumber; }
         public void setRoomNumber(String roomNumber) { this.roomNumber = roomNumber; }
+        
+        public MultipartFile getIncidentImage() { return incidentImage; }
+        public void setIncidentImage(MultipartFile incidentImage) { this.incidentImage = incidentImage; }
     }
 }

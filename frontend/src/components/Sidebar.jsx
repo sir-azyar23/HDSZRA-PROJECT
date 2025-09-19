@@ -18,7 +18,7 @@ const Sidebar = ({ role }) => {
           <Link className="nav-link" to="/dashboard">Home</Link>
         </li>
         <li className="nav-item mb-2">
-          <Link className="nav-link" to="/issues">Issues</Link>
+          <Link className="nav-link" to="/issues">Incidents</Link>
         </li>
         <li className="nav-item mb-2">
           <Link className="nav-link" to="/profile">Profile</Link>

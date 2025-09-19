@@ -188,6 +188,7 @@ public class UserService implements UserDetailsService {
             case ADMIN -> "Administration";
             case SUPPORT -> "IT Support";
             case STAFF -> "General";
+            case USER -> "General";
         };
     }
     
@@ -196,6 +197,7 @@ public class UserService implements UserDetailsService {
             case ADMIN -> "Administrator";
             case SUPPORT -> "Support Agent";
             case STAFF -> "Staff Member";
+            case USER -> "User";
         };
     }
 }

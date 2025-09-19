@@ -48,7 +48,7 @@ const Navbar = ({ user, onLogout }) => {
           </div>
           <div>
             <span className="fw-bold fs-5">ZRA Help Desk</span>
-            <small className="d-block text-white-50">Issue Management System</small>
+            <small className="d-block text-white-50">Incident Management System</small>
           </div>
         </Link>
 
@@ -100,7 +100,7 @@ const Navbar = ({ user, onLogout }) => {
                 }}
               >
                 <i className="bi bi-ticket-perforated fs-5 me-2"></i>
-                <span className="fw-medium">Issues</span>
+                <span className="fw-medium">Incidents</span>
               </Link>
             </li>
             <li className="nav-item mx-2">
@@ -272,7 +272,7 @@ const Navbar = ({ user, onLogout }) => {
                       <div className="row text-center">
                         <div className="col-4">
                           <div className="fw-bold text-primary">12</div>
-                          <small className="text-muted">Active Issues</small>
+                          <small className="text-muted">Active Incidents</small>
                         </div>
                         <div className="col-4">
                           <div className="fw-bold text-success">45</div>
@@ -302,8 +302,8 @@ const Navbar = ({ user, onLogout }) => {
                   <Link className="dropdown-item d-flex align-items-center py-2" to="/issues">
                     <i className="bi bi-ticket-perforated me-3 text-info"></i>
                     <div>
-                      <div className="fw-medium">My Issues</div>
-                      <small className="text-muted">View your tickets</small>
+                      <div className="fw-medium">My Incident</div>
+                      <small className="text-muted">View your incidents</small>
                     </div>
                   </Link>
                 </li>

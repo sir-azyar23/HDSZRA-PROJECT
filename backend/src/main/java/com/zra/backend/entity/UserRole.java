@@ -6,7 +6,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum UserRole {
     ADMIN,
     STAFF,
-    SUPPORT;
+    SUPPORT,
+    USER;
 
     @JsonCreator
     public static UserRole fromString(String value) {

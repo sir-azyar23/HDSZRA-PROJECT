@@ -26,6 +26,7 @@ public class IssueDto {
     private String roomNumber;
     private IssueStatus status;
     private String category;
+    private String imagePath;
     private Long userId;
     private String username;
     private String userDepartment;
@@ -59,6 +60,9 @@ public class IssueDto {
     
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+    
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
     
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }

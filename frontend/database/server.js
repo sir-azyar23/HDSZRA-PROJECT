@@ -4,14 +4,35 @@ const cors = require('cors');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 8080;
 const JWT_SECRET = 'your-secret-key'; // In production, use environment variable
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+// Serve uploaded files
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, uploadsDir);
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(file.originalname);
+    cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+  }
+});
+const upload = multer({ storage: storage, limits: { fileSize: 5 * 1024 * 1024 } }); // 5MB limit
 
 // Database connection
 const dbPath = path.join(__dirname, 'zra_users.db');
@@ -408,6 +429,42 @@ app.put('/api/users/change-password', authenticateToken, async (req, res) => {
   }
 });
 
+// Create new issue/incident (accepts multipart/form-data with optional image)
+app.post('/api/issues', authenticateToken, upload.single('incidentImage'), async (req, res) => {
+  try {
+    // Fields expected: title, department, priority, description, roomNumber, reporterName
+    const { title, department, priority, description, roomNumber } = req.body;
+
+    if (!title || !department || !priority || !description) {
+      return res.status(400).json({ success: false, message: 'Majina muhimu hayapo - title, department, priority na description zinahitajika' });
+    }
+
+    const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
+
+    const result = await dbRun(
+      `INSERT INTO issues (title, department, priority, description, roomNumber, reporterId, imagePath, status, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+      [
+        title,
+        department,
+        priority,
+        description,
+        roomNumber || null,
+        req.user.id,
+        imagePath,
+        'open'
+      ]
+    );
+
+    res.json({ success: true, message: 'Taarifa imewasilishwa kwa mafanikio', issueId: result.id, imagePath });
+  } catch (error) {
+    console.error('Create issue error:', error);
+    res.status(500).json({ success: false, message: 'Hitilafu ya seva wakati wa kuunda taarifa' });
+  }
+});
+
+// TEST ONLY: upload endpoint without auth to verify multer saves files
+// (test upload route removed)
+
 // Delete user (admin only)
 app.delete('/api/users/:id', authenticateToken, async (req, res) => {
   try {
@@ -612,6 +669,54 @@ app.delete('/api/issues/:id', authenticateToken, async (req, res) => {
 
   } catch (error) {
     console.error('Delete issue error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Get issue image information (without exposing full path)
+app.get('/api/issues/:id/image', authenticateToken, async (req, res) => {
+  try {
+    const issueId = req.params.id;
+    
+    // Get issue details
+    const issue = await dbGet('SELECT id, title, imagePath, reporterId FROM issues WHERE id = ?', [issueId]);
+    
+    if (!issue) {
+      return res.status(404).json({ error: 'Issue not found' });
+    }
+
+    // Check access permissions - only allow specific roles or issue reporter
+    const userRole = req.user.role?.toUpperCase();
+    const canViewImage = (
+      userRole === 'ADMIN' || 
+      userRole === 'SUPPORT' || 
+      userRole === 'MANAGER' || 
+      req.user.id === issue.reporterId
+    );
+
+    if (!canViewImage) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Return image information without exposing server paths
+    if (issue.imagePath) {
+      res.json({
+        hasImage: true,
+        imageUrl: issue.imagePath, // This will be used to construct the full URL on frontend
+        issueTitle: issue.title,
+        message: 'Image attached to this incident'
+      });
+    } else {
+      res.json({
+        hasImage: false,
+        imageUrl: null,
+        issueTitle: issue.title,
+        message: 'No image attached to this incident'
+      });
+    }
+
+  } catch (error) {
+    console.error('Get issue image error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

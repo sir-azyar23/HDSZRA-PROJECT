@@ -18,7 +18,7 @@ const Issues = () => {
   const [search, setSearch] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [highlightedIssueId, setHighlightedIssueId] = useState(null);
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh, setAutoRefresh] = useState(false);
 
   useEffect(() => {
     fetchIssues();
@@ -115,6 +115,8 @@ const Issues = () => {
         description: issueData.description,
         department: issueData.department,
         priority: issueData.priority,
+        roomNumber: issueData.roomNumber,
+        incidentImage: issueData.incidentImage,
         status: 'OPEN'
       });
       
@@ -243,17 +245,17 @@ const Issues = () => {
           <div className="row mb-4">
             <div className="col">
               <h2 className="mb-0">
-                {user?.role?.toUpperCase() === 'SUPPORT' ? 'Department Issues' : 
-                 user?.role?.toUpperCase() === 'STAFF' ? 'My Issues' : 
-                 user?.role?.toUpperCase() === 'ADMIN' ? 'All System Issues' : 'Issues'}
+                {user?.role?.toUpperCase() === 'SUPPORT' ? 'Department Incidents' : 
+                 user?.role?.toUpperCase() === 'STAFF' ? 'My Incidents' : 
+                 user?.role?.toUpperCase() === 'ADMIN' ? 'All System Incidents' : 'Incidents'}
               </h2>
               <p className="text-muted">
                 {user?.role?.toUpperCase() === 'SUPPORT' 
-                  ? 'View and manage issues assigned to your department. Track staff requests and provide timely resolution with status updates.'
+                  ? 'View and manage incidents assigned to your department. Track staff requests and provide timely resolution with status updates.'
                   : user?.role?.toUpperCase() === 'STAFF'
-                  ? 'Submit new issues and track the status of your requests. Our support team will provide updates on resolution progress.'
+                  ? 'Submit new incidents and track the status of your requests. Our support team will provide updates on resolution progress.'
                   : user?.role?.toUpperCase() === 'ADMIN'
-                  ? 'Monitor all system activities and department issues. View comprehensive reports of staff submissions, department assignments, and resolution timelines across all departments.'
+                  ? 'Monitor all system activities and department incidents. View comprehensive reports of staff submissions, department assignments, and resolution timelines across all departments.'
                   : 'Submit and track your technical support requests with our comprehensive help desk system. Our team provides prioritized assistance across all departments with real-time status updates and professional resolution tracking.'
                 }
               </p>
@@ -268,7 +270,7 @@ const Issues = () => {
                     setShowModal(true);
                   }}
                 >
-                  <i className="bi bi-plus-lg me-1"></i>Report your Issue
+                  <i className="bi bi-plus-lg me-1"></i>Report your Incidents
                 </button>
               )}
             </div>
@@ -300,7 +302,7 @@ const Issues = () => {
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Search issues..."
+                  placeholder="Search incidents..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -312,7 +314,7 @@ const Issues = () => {
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
               >
-                <option value="all">All Issues</option>
+                <option value="all">All Incidents</option>
                 <option value="open">Open</option>
                 <option value="in-progress">In Progress</option>
                 <option value="resolved">Resolved</option>
@@ -327,7 +329,7 @@ const Issues = () => {
               <div className="col-12">
                 <div className="text-center py-5">
                   <i className="bi bi-ticket-perforated" style={{ fontSize: '3rem', color: '#6c757d' }}></i>
-                  <h4 className="text-muted mt-3">No issues found</h4>
+                  <h4 className="text-muted mt-3">No Incidents found</h4>
                   <p className="text-muted">
                     {search || filter !== 'all' 
                       ? 'Try adjusting your search or filter criteria.' 
@@ -358,7 +360,7 @@ const Issues = () => {
       <SimpleFormModal
         show={showModal}
         onHide={() => setShowModal(false)}
-        title="Report Your Issues"
+  title="Report Your Incidents"
         onSubmit={handleCreateIssue}
       />
       </div>

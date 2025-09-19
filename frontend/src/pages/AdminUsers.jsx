@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+// Kwa icon, tutatumia emoji kama hakuna icon library
 import { usersAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import Navbar from '../components/Navbar';
@@ -15,6 +16,9 @@ const AdminUsers = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [showEditForm, setShowEditForm] = useState(false);
   const [editForm, setEditForm] = useState({ username: '', email: '', password: '', role: 'staff', department: 'General' });
+  // State za kuonyesha/ficha password
+  const [showPassword, setShowPassword] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(false);
 
   // Available departments
   const departments = [
@@ -251,16 +255,33 @@ const AdminUsers = () => {
                         </div>
                         <div className="col-md-6 mb-3">
                           <label className="form-label">Password *</label>
-                          <input 
-                            type="password" 
-                            className="form-control" 
-                            name="password" 
-                            value={form.password} 
-                            onChange={handleChange} 
-                            required 
-                            disabled={loading}
-                            minLength="6"
-                          />
+                          <div className="position-relative">
+                            <input
+                              type={showPassword ? "text" : "password"}
+                              className="form-control"
+                              name="password"
+                              value={form.password}
+                              onChange={handleChange}
+                              required
+                              disabled={loading}
+                              minLength="6"
+                              style={{ paddingRight: '2.5rem' }}
+                            />
+                            <i
+                              className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'} position-absolute`}
+                              style={{
+                                color: '#6c757d',
+                                right: '12px',
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                cursor: 'pointer',
+                                fontSize: '1.2rem',
+                                zIndex: 3
+                              }}
+                              onClick={() => setShowPassword((prev) => !prev)}
+                              title={showPassword ? 'Hide password' : 'Show password'}
+                            ></i>
+                          </div>
                         </div>
                         <div className="col-md-6 mb-3">
                           <label className="form-label">Role *</label>
@@ -360,16 +381,33 @@ const AdminUsers = () => {
                         </div>
                         <div className="col-md-6 mb-3">
                           <label className="form-label">New Password</label>
-                          <input 
-                            type="password" 
-                            className="form-control" 
-                            name="password" 
-                            value={editForm.password} 
-                            onChange={handleEditChange} 
-                            disabled={loading}
-                            placeholder="Leave blank to keep current password"
-                            minLength="6"
-                          />
+                          <div className="position-relative">
+                            <input
+                              type={showEditPassword ? "text" : "password"}
+                              className="form-control"
+                              name="password"
+                              value={editForm.password}
+                              onChange={handleEditChange}
+                              disabled={loading}
+                              placeholder="Leave blank to keep current password"
+                              minLength="6"
+                              style={{ paddingRight: '2.5rem' }}
+                            />
+                            <i
+                              className={`bi ${showEditPassword ? 'bi-eye-slash' : 'bi-eye'} position-absolute`}
+                              style={{
+                                color: '#6c757d',
+                                right: '12px',
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                cursor: 'pointer',
+                                fontSize: '1.2rem',
+                                zIndex: 3
+                              }}
+                              onClick={() => setShowEditPassword((prev) => !prev)}
+                              title={showEditPassword ? 'Hide password' : 'Show password'}
+                            ></i>
+                          </div>
                           <div className="form-text">Leave blank to keep current password</div>
                         </div>
                         <div className="col-md-6 mb-3">

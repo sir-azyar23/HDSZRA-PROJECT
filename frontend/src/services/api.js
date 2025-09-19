@@ -28,11 +28,16 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Token expired or invalid
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      // Token expired, invalid, or JWT signature mismatch
+      console.warn('API: Authentication error detected, clearing tokens');
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      
+      // Only redirect if not already on login page
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
@@ -118,8 +123,59 @@ export const issuesAPI = {
   },
   
   createIssue: async (issueData) => {
-    const response = await api.post('/issues', issueData);
-    return response.data;
+    console.log('API: Creating issue with data:', issueData);
+    
+    try {
+      // If a File is provided in issueData.incidentImage, send as FormData
+      if (issueData && issueData.incidentImage instanceof File) {
+        console.log('API: Sending as FormData with image:', issueData.incidentImage.name);
+        
+        const form = new FormData();
+        form.append('title', issueData.title || '');
+        form.append('department', issueData.department || '');
+        form.append('priority', issueData.priority || '');
+        form.append('description', issueData.description || '');
+        if (issueData.roomNumber) form.append('roomNumber', issueData.roomNumber);
+        form.append('incidentImage', issueData.incidentImage);
+
+        // Create a separate axios request for FormData - browser sets Content-Type automatically
+        const response = await axios.post(`${API_BASE_URL}/issues`, form, {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            // Don't set Content-Type - let browser set it with multipart boundary
+          }
+        });
+        
+        console.log('API: FormData response:', response.data);
+        return response.data;
+      }
+
+      // Send as JSON if no image
+      console.log('API: Sending as JSON (no image)');
+      const response = await api.post('/issues', issueData);
+      
+      console.log('API: JSON response:', response.data);
+      return response.data;
+      
+    } catch (error) {
+      console.error('API: Error creating issue:', error);
+      
+      // Enhanced error handling
+      if (error.response) {
+        console.error('API: Response error:', {
+          status: error.response.status,
+          data: error.response.data,
+          headers: error.response.headers
+        });
+        throw new Error(`Request failed: ${error.response.status} - ${error.response.data?.message || error.response.statusText}`);
+      } else if (error.request) {
+        console.error('API: Network error:', error.request);
+        throw new Error('Network error: Could not connect to server. Please check your connection and try again.');
+      } else {
+        console.error('API: Setup error:', error.message);
+        throw new Error(`Error: ${error.message}`);
+      }
+    }
   },
   
   updateIssue: async (id, issueData) => {
@@ -129,6 +185,23 @@ export const issuesAPI = {
   
   deleteIssue: async (id) => {
     await api.delete(`/issues/${id}`);
+  },
+  
+  // Get issue image details
+  getIssueImage: async (issueId) => {
+    try {
+      const response = await api.get(`/issues/${issueId}/image`);
+      return response.data;
+    } catch (error) {
+      console.error('API: Error getting issue image:', error);
+      if (error.response?.status === 404) {
+        throw new Error('Issue not found');
+      } else if (error.response?.status === 403) {
+        throw new Error('Unauthorized to view this issue image');
+      } else {
+        throw new Error('Failed to retrieve image information');
+      }
+    }
   }
 };
 

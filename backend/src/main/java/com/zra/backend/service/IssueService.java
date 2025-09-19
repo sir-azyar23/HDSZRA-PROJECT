@@ -55,7 +55,7 @@ public class IssueService {
     }
     
     public IssueDto createIssue(String title, String description, String department, 
-                               IssuePriority priority, String roomNumber, Long userId) {
+                               IssuePriority priority, String roomNumber, Long userId, String imagePath) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
@@ -68,6 +68,7 @@ public class IssueService {
         issue.setRoomNumber(roomNumber);
         issue.setStatus(IssueStatus.OPEN);
         issue.setCategory("Technical");
+        issue.setImagePath(imagePath);
         
         Issue savedIssue = issueRepository.save(issue);
         return convertToDto(savedIssue);
@@ -129,6 +130,7 @@ public class IssueService {
         dto.setRoomNumber(issue.getRoomNumber());
         dto.setStatus(issue.getStatus());
         dto.setCategory(issue.getCategory());
+        dto.setImagePath(issue.getImagePath());
         dto.setUserId(issue.getUser().getId());
         dto.setUsername(issue.getUser().getUsername());
         dto.setUserDepartment(issue.getUser().getDepartment());

@@ -1,7 +1,20 @@
 import React, { useState } from 'react';
+import { issuesAPI } from '../services/api';
+import ImageViewModal from './ImageViewModal';
 
 const IssueCard = ({ issue, onUpdate, onDelete, currentUser, isHighlighted = false }) => {
   const [isUpdating, setIsUpdating] = useState(false);
+  const [showImageModal, setShowImageModal] = useState(false);
+
+  // Debug: Log issue data to console (imagePath removed for security)
+  console.log('IssueCard rendered with issue:', {
+    id: issue.id || issue.issueId,
+    title: issue.title,
+    hasImage: !!issue.imagePath,
+    userId: issue.userId,
+    currentUserRole: currentUser?.role,
+    currentUserId: currentUser?.id
+  });
 
   const getStatusBadgeClass = (status) => {
     const statusUpper = status?.toUpperCase();
@@ -42,6 +55,10 @@ const IssueCard = ({ issue, onUpdate, onDelete, currentUser, isHighlighted = fal
     if (window.confirm('Are you sure you want to delete this issue?')) {
       onDelete(issueId);
     }
+  };
+
+  const handleViewImage = async () => {
+    setShowImageModal(true);
   };
 
   const canEdit = currentUser?.role?.toUpperCase() === 'ADMIN' || 
@@ -163,6 +180,36 @@ const IssueCard = ({ issue, onUpdate, onDelete, currentUser, isHighlighted = fal
         
         {/* Action Buttons */}
         <div className="mt-auto">
+          {/* View Image Button - Show for support users even if no image */}
+          {(currentUser?.role?.toUpperCase() === 'ADMIN' || 
+            currentUser?.role?.toUpperCase() === 'SUPPORT' || 
+            currentUser?.role?.toUpperCase() === 'MANAGER' || 
+            issue.userId === currentUser?.id) && (
+            <div className="mb-2">
+              <button 
+                className="btn btn-sm btn-info w-100"
+                onClick={() => handleViewImage()}
+                disabled={isUpdating}
+                title={issue.imagePath ? "View attached image" : "Check if image was attached"}
+              >
+                <i className="bi bi-image me-1"></i>
+                {issue.imagePath ? 'View Image' : 'View Image'}
+              </button>
+            </div>
+          )}
+          
+          {/* Debug info - removed imagePath for security */}
+          {process.env.NODE_ENV === 'development' && (
+            <div className="mb-2">
+              <small className="text-muted">
+                Debug: hasImage = {!!issue.imagePath} | 
+                Role: {currentUser?.role} | 
+                UserID: {currentUser?.id} | 
+                IssueUserID: {issue.userId}
+              </small>
+            </div>
+          )}
+          
           <div className="d-flex gap-2">
             {canEdit && (
               <button 
@@ -193,6 +240,14 @@ const IssueCard = ({ issue, onUpdate, onDelete, currentUser, isHighlighted = fal
           </div>
         )}
       </div>
+      
+      {/* Image View Modal */}
+      <ImageViewModal 
+        show={showImageModal}
+        onHide={() => setShowImageModal(false)}
+        issueId={issue.id || issue.issueId}
+        issueTitle={issue.title}
+      />
     </div>
   );
 };

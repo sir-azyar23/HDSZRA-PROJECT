@@ -42,12 +42,13 @@ export const AuthProvider = ({ children }) => {
         }
       } catch (error) {
         console.error('AuthContext: Error parsing stored user data:', error);
+        // Clear any corrupted or invalid auth data
         localStorage.removeItem('token');
         localStorage.removeItem('user');
       }
     } else if (storedToken || storedUser) {
-      // If only one exists, clear both to prevent issues
-      console.warn('AuthContext: Incomplete auth data found, clearing localStorage');
+      // If only one exists, clear both to prevent JWT signature mismatch issues
+      console.warn('AuthContext: Incomplete auth data found, clearing localStorage to prevent JWT errors');
       localStorage.removeItem('token');
       localStorage.removeItem('user');
     }
@@ -56,6 +57,13 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     try {
+      // Clear any existing stale tokens before login attempt
+      console.log('AuthContext: Clearing any existing tokens before login...');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setUser(null);
+      setToken(null);
+      
       console.log('AuthContext: Attempting login...', credentials.username);
       const response = await authAPI.login(credentials);
       

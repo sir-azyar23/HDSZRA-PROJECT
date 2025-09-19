@@ -45,6 +45,9 @@ public class Issue {
     
     private String category = "Technical";
     
+    @Column(name = "image_path")
+    private String imagePath;
+    
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
@@ -103,6 +106,9 @@ public class Issue {
     
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+    
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
     
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

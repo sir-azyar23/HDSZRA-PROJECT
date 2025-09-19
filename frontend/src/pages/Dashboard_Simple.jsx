@@ -81,7 +81,7 @@ const Dashboard = () => {
   
   if (user.role && user.role.toUpperCase() === 'ADMIN') {
     // Admin sees all issues from all departments
-    const ictIssues = issues.filter(issue => issue.department === 'ICT' || issue.departmentAssigned === 'ICT');
+  const ictIssues = issues.filter(issue => issue.department === 'ICT' || issue.departmentAssigned === 'ICT' || issue.department === 'IT Support' || issue.departmentAssigned === 'IT Support');
     const hrIssues = issues.filter(issue => issue.department === 'HR' || issue.departmentAssigned === 'HR');
     const financeIssues = issues.filter(issue => issue.department === 'Finance' || issue.departmentAssigned === 'Finance');
     const generalIssues = issues.filter(issue => !issue.department && !issue.departmentAssigned);
@@ -103,7 +103,7 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between">
                   <div>
-                    <h5 className="card-title">Total Issues</h5>
+                    <h5 className="card-title">Total Incidents</h5>
                     <h2 className="mb-0">{issues.length}</h2>
                   </div>
                   <div className="align-self-center">
@@ -118,7 +118,7 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between">
                   <div>
-                    <h5 className="card-title">Open Issues</h5>
+                    <h5 className="card-title">Open Incidents</h5>
                     <h2 className="mb-0">{issues.filter(issue => issue.status === 'OPEN').length}</h2>
                   </div>
                   <div className="align-self-center">
@@ -172,7 +172,7 @@ const Dashboard = () => {
                   <div>
                     <h5 className="card-title">ICT Department</h5>
                     <h2 className="mb-0">{ictIssues.length}</h2>
-                    <small>Issues assigned</small>
+                    <small>Incidents assigned</small>
                   </div>
                   <div className="align-self-center">
                     <i className="bi bi-laptop fs-1"></i>
@@ -188,7 +188,7 @@ const Dashboard = () => {
                   <div>
                     <h5 className="card-title">HR Department</h5>
                     <h2 className="mb-0">{hrIssues.length}</h2>
-                    <small>Issues assigned</small>
+                    <small>Incidents assigned</small>
                   </div>
                   <div className="align-self-center">
                     <i className="bi bi-people fs-1"></i>
@@ -204,7 +204,7 @@ const Dashboard = () => {
                   <div>
                     <h5 className="card-title">Finance Dept</h5>
                     <h2 className="mb-0">{financeIssues.length}</h2>
-                    <small>Issues assigned</small>
+                    <small>Incidents assigned</small>
                   </div>
                   <div className="align-self-center">
                     <i className="bi bi-calculator fs-1"></i>
@@ -218,7 +218,7 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between">
                   <div>
-                    <h5 className="card-title">General Issues</h5>
+                    <h5 className="card-title">General Incidents</h5>
                     <h2 className="mb-0">{generalIssues.length}</h2>
                     <small>Unassigned</small>
                   </div>
@@ -257,7 +257,7 @@ const Dashboard = () => {
           <div className="col-12">
             <div className="card">
               <div className="card-header">
-                <h5 className="mb-0">All Issues</h5>
+                <h5 className="mb-0">All Incidents</h5>
               </div>
               <div className="card-body">
                 <div className="table-responsive">
@@ -345,7 +345,7 @@ const Dashboard = () => {
         <div className="row mb-4">
           <div className="col">
             <h2 className="mb-0">Support Dashboard</h2>
-            <p className="text-muted">Welcome, {user?.username || 'Support'}! Manage issues assigned to {user.department}.</p>
+            <p className="text-muted">Welcome, {user?.username || 'Support'}! Manage incidents assigned to {user.department}.</p>
           </div>
         </div>
         
@@ -469,7 +469,7 @@ const Dashboard = () => {
                       {supportIssues.length === 0 && (
                         <tr>
                           <td colSpan="7" className="text-center text-muted">
-                            No issues assigned to {user.department} department.
+                            No incidents assigned to {user.department} department.
                           </td>
                         </tr>
                       )}
@@ -491,7 +491,7 @@ const Dashboard = () => {
         <div className="row mb-4">
           <div className="col">
             <h2 className="mb-0">Staff Dashboard</h2>
-            <p className="text-muted">Welcome, {user?.username || 'Staff'}! Create and track your issues.</p>
+            <p className="text-muted">Welcome, {user?.username || 'Staff'}! Create and track your incidents.</p>
           </div>
         </div>
         
@@ -502,7 +502,7 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between">
                   <div>
-                    <h5 className="card-title">My Issues</h5>
+                    <h5 className="card-title">My Incidents</h5>
                     <h2 className="mb-0">{staffIssues.length}</h2>
                   </div>
                   <div className="align-self-center">
@@ -554,11 +554,11 @@ const Dashboard = () => {
               <div className="card-body">
                 <a href="/issues" className="btn btn-primary me-2">
                   <i className="bi bi-plus-circle me-2"></i>
-                  Create New Issue
+                  Create New Incident
                 </a>
                 <a href="/issues" className="btn btn-outline-secondary">
                   <i className="bi bi-eye me-2"></i>
-                  View All My Issues
+                  View All My Incidents
                 </a>
               </div>
             </div>
@@ -570,7 +570,7 @@ const Dashboard = () => {
           <div className="col-12">
             <div className="card">
               <div className="card-header">
-                <h5 className="mb-0">My Recent Issues</h5>
+                <h5 className="mb-0">My Recent Incidents</h5>
               </div>
               <div className="card-body">
                 <div className="table-responsive">
@@ -615,7 +615,7 @@ const Dashboard = () => {
                       {issues.length === 0 && (
                         <tr>
                           <td colSpan="6" className="text-center text-muted">
-                            No issues found. <a href="/issues">Create your first issue</a>
+                            No incidents found. <a href="/issues">Create your first incident</a>
                           </td>
                         </tr>
                       )}
@@ -651,7 +651,7 @@ const Dashboard = () => {
               <br />
               <strong>Backend:</strong> Connected ✅
               <br />
-              <strong>Issues Loaded:</strong> {issues.length}
+              <strong>Incidents Loaded:</strong> {issues.length}
             </div>
           </div>
         </div>

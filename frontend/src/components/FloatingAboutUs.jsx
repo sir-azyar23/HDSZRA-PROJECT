@@ -39,7 +39,7 @@ const FloatingAboutUs = () => {
       phone: "+255 712 886 484",
       role: "Designer",
       image: "/images/team/Nasra.jpeg",
-      description: "Full stack developer with expertise in both frontend and backend technologies."
+      description: "A designer in this system is a creative and innovative professional who focuses on delivering a visual and user-focused experience."
     },
     {
       id: 5,
